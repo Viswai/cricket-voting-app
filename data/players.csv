@@ -1,0 +1,101 @@
+category,player,country,role
+IPL,Virat Kohli,India,Batter
+IPL,MS Dhoni,India,Wicketkeeper-batter
+IPL,Rohit Sharma,India,Batter
+IPL,Suresh Raina,India,Batter
+IPL,Chris Gayle,West Indies,Batter
+IPL,AB de Villiers,South Africa,Batter
+IPL,David Warner,Australia,Batter
+IPL,Jasprit Bumrah,India,Fast bowler
+IPL,Lasith Malinga,Sri Lanka,Fast bowler
+IPL,Ravindra Jadeja,India,All-rounder
+IPL,Andre Russell,West Indies,All-rounder
+IPL,Sunil Narine,West Indies,All-rounder
+IPL,Rashid Khan,Afghanistan,Leg-spinner
+IPL,Yuzvendra Chahal,India,Leg-spinner
+IPL,Shikhar Dhawan,India,Opening batter
+IPL,KL Rahul,India,Wicketkeeper-batter
+IPL,Hardik Pandya,India,All-rounder
+IPL,Dwayne Bravo,West Indies,All-rounder
+IPL,Shane Watson,Australia,All-rounder
+IPL,Rishabh Pant,India,Wicketkeeper-batter
+T20,Suryakumar Yadav,India,Batter
+T20,Babar Azam,Pakistan,Batter
+T20,Jos Buttler,England,Wicketkeeper-batter
+T20,Glenn Maxwell,Australia,All-rounder
+T20,Rashid Khan,Afghanistan,Leg-spinner
+T20,Virat Kohli,India,Batter
+T20,Rohit Sharma,India,Opening batter
+T20,Jasprit Bumrah,India,Fast bowler
+T20,Mohammad Rizwan,Pakistan,Wicketkeeper-batter
+T20,Aaron Finch,Australia,Opening batter
+T20,David Warner,Australia,Opening batter
+T20,Kane Williamson,New Zealand,Batter
+T20,Hardik Pandya,India,All-rounder
+T20,Shaheen Afridi,Pakistan,Fast bowler
+T20,Wanindu Hasaranga,Sri Lanka,Leg-spinner
+T20,Sam Curran,England,All-rounder
+T20,Jofra Archer,England,Fast bowler
+T20,Trent Boult,New Zealand,Fast bowler
+T20,Travis Head,Australia,Opening batter
+T20,Nicholas Pooran,West Indies,Wicketkeeper-batter
+ODI,Sachin Tendulkar,India,Batter
+ODI,Virat Kohli,India,Batter
+ODI,Rohit Sharma,India,Opening batter
+ODI,MS Dhoni,India,Wicketkeeper-batter
+ODI,Ricky Ponting,Australia,Batter
+ODI,AB de Villiers,South Africa,Batter
+ODI,Kumar Sangakkara,Sri Lanka,Wicketkeeper-batter
+ODI,Sanath Jayasuriya,Sri Lanka,Opening batter
+ODI,Jacques Kallis,South Africa,All-rounder
+ODI,Wasim Akram,Pakistan,Fast bowler
+ODI,Glenn McGrath,Australia,Fast bowler
+ODI,Muttiah Muralitharan,Sri Lanka,Off-spinner
+ODI,Shahid Afridi,Pakistan,All-rounder
+ODI,Adam Gilchrist,Australia,Wicketkeeper-batter
+ODI,Jasprit Bumrah,India,Fast bowler
+ODI,Babar Azam,Pakistan,Batter
+ODI,Kane Williamson,New Zealand,Batter
+ODI,Ben Stokes,England,All-rounder
+ODI,Mitchell Starc,Australia,Fast bowler
+ODI,Shakib Al Hasan,Bangladesh,All-rounder
+Test,Joe Root,England,Batter
+Test,Steve Smith,Australia,Batter
+Test,Kane Williamson,New Zealand,Batter
+Test,Virat Kohli,India,Batter
+Test,Ben Stokes,England,All-rounder
+Test,Jasprit Bumrah,India,Fast bowler
+Test,James Anderson,England,Fast bowler
+Test,Stuart Broad,England,Fast bowler
+Test,Pat Cummins,Australia,Fast bowler
+Test,Ravichandran Ashwin,India,Off-spinner
+Test,Ravindra Jadeja,India,All-rounder
+Test,Rishabh Pant,India,Wicketkeeper-batter
+Test,Kagiso Rabada,South Africa,Fast bowler
+Test,Nathan Lyon,Australia,Off-spinner
+Test,Marnus Labuschagne,Australia,Batter
+Test,Mitchell Starc,Australia,Fast bowler
+Test,Cheteshwar Pujara,India,Batter
+Test,Ajinkya Rahane,India,Batter
+Test,Shubman Gill,India,Opening batter
+Test,Yashasvi Jaiswal,India,Opening batter
+Legends,Don Bradman,Australia,Batter
+Legends,Garfield Sobers,West Indies,All-rounder
+Legends,Viv Richards,West Indies,Batter
+Legends,Sunil Gavaskar,India,Opening batter
+Legends,Kapil Dev,India,All-rounder
+Legends,Imran Khan,Pakistan,All-rounder
+Legends,Ian Botham,England,All-rounder
+Legends,Richard Hadlee,New Zealand,Fast bowler
+Legends,Dennis Lillee,Australia,Fast bowler
+Legends,Malcolm Marshall,West Indies,Fast bowler
+Legends,Brian Lara,West Indies,Batter
+Legends,Shane Warne,Australia,Leg-spinner
+Legends,Rahul Dravid,India,Batter
+Legends,Allan Border,Australia,Batter
+Legends,Sourav Ganguly,India,Batter
+Legends,Clive Lloyd,West Indies,Batter
+Legends,Javed Miandad,Pakistan,Batter
+Legends,Michael Holding,West Indies,Fast bowler
+Legends,Waqar Younis,Pakistan,Fast bowler
+Legends,Anil Kumble,India,Leg-spinner
