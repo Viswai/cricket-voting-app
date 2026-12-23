@@ -1,101 +1,101 @@
-category,player,country,role
-IPL,Virat Kohli,India,Batter
-IPL,MS Dhoni,India,Wicketkeeper-batter
-IPL,Rohit Sharma,India,Batter
-IPL,Suresh Raina,India,Batter
-IPL,Chris Gayle,West Indies,Batter
-IPL,AB de Villiers,South Africa,Batter
-IPL,David Warner,Australia,Batter
-IPL,Jasprit Bumrah,India,Fast bowler
-IPL,Lasith Malinga,Sri Lanka,Fast bowler
-IPL,Ravindra Jadeja,India,All-rounder
-IPL,Andre Russell,West Indies,All-rounder
-IPL,Sunil Narine,West Indies,All-rounder
-IPL,Rashid Khan,Afghanistan,Leg-spinner
-IPL,Yuzvendra Chahal,India,Leg-spinner
-IPL,Shikhar Dhawan,India,Opening batter
-IPL,KL Rahul,India,Wicketkeeper-batter
-IPL,Hardik Pandya,India,All-rounder
-IPL,Dwayne Bravo,West Indies,All-rounder
-IPL,Shane Watson,Australia,All-rounder
-IPL,Rishabh Pant,India,Wicketkeeper-batter
-T20,Suryakumar Yadav,India,Batter
-T20,Babar Azam,Pakistan,Batter
-T20,Jos Buttler,England,Wicketkeeper-batter
-T20,Glenn Maxwell,Australia,All-rounder
-T20,Rashid Khan,Afghanistan,Leg-spinner
-T20,Virat Kohli,India,Batter
-T20,Rohit Sharma,India,Opening batter
-T20,Jasprit Bumrah,India,Fast bowler
-T20,Mohammad Rizwan,Pakistan,Wicketkeeper-batter
-T20,Aaron Finch,Australia,Opening batter
-T20,David Warner,Australia,Opening batter
-T20,Kane Williamson,New Zealand,Batter
-T20,Hardik Pandya,India,All-rounder
-T20,Shaheen Afridi,Pakistan,Fast bowler
-T20,Wanindu Hasaranga,Sri Lanka,Leg-spinner
-T20,Sam Curran,England,All-rounder
-T20,Jofra Archer,England,Fast bowler
-T20,Trent Boult,New Zealand,Fast bowler
-T20,Travis Head,Australia,Opening batter
-T20,Nicholas Pooran,West Indies,Wicketkeeper-batter
-ODI,Sachin Tendulkar,India,Batter
-ODI,Virat Kohli,India,Batter
-ODI,Rohit Sharma,India,Opening batter
-ODI,MS Dhoni,India,Wicketkeeper-batter
-ODI,Ricky Ponting,Australia,Batter
-ODI,AB de Villiers,South Africa,Batter
-ODI,Kumar Sangakkara,Sri Lanka,Wicketkeeper-batter
-ODI,Sanath Jayasuriya,Sri Lanka,Opening batter
-ODI,Jacques Kallis,South Africa,All-rounder
-ODI,Wasim Akram,Pakistan,Fast bowler
-ODI,Glenn McGrath,Australia,Fast bowler
-ODI,Muttiah Muralitharan,Sri Lanka,Off-spinner
-ODI,Shahid Afridi,Pakistan,All-rounder
-ODI,Adam Gilchrist,Australia,Wicketkeeper-batter
-ODI,Jasprit Bumrah,India,Fast bowler
-ODI,Babar Azam,Pakistan,Batter
-ODI,Kane Williamson,New Zealand,Batter
-ODI,Ben Stokes,England,All-rounder
-ODI,Mitchell Starc,Australia,Fast bowler
-ODI,Shakib Al Hasan,Bangladesh,All-rounder
-Test,Joe Root,England,Batter
-Test,Steve Smith,Australia,Batter
-Test,Kane Williamson,New Zealand,Batter
-Test,Virat Kohli,India,Batter
-Test,Ben Stokes,England,All-rounder
-Test,Jasprit Bumrah,India,Fast bowler
-Test,James Anderson,England,Fast bowler
-Test,Stuart Broad,England,Fast bowler
-Test,Pat Cummins,Australia,Fast bowler
-Test,Ravichandran Ashwin,India,Off-spinner
-Test,Ravindra Jadeja,India,All-rounder
-Test,Rishabh Pant,India,Wicketkeeper-batter
-Test,Kagiso Rabada,South Africa,Fast bowler
-Test,Nathan Lyon,Australia,Off-spinner
-Test,Marnus Labuschagne,Australia,Batter
-Test,Mitchell Starc,Australia,Fast bowler
-Test,Cheteshwar Pujara,India,Batter
-Test,Ajinkya Rahane,India,Batter
-Test,Shubman Gill,India,Opening batter
-Test,Yashasvi Jaiswal,India,Opening batter
-Legends,Don Bradman,Australia,Batter
-Legends,Garfield Sobers,West Indies,All-rounder
-Legends,Viv Richards,West Indies,Batter
-Legends,Sunil Gavaskar,India,Opening batter
-Legends,Kapil Dev,India,All-rounder
-Legends,Imran Khan,Pakistan,All-rounder
-Legends,Ian Botham,England,All-rounder
-Legends,Richard Hadlee,New Zealand,Fast bowler
-Legends,Dennis Lillee,Australia,Fast bowler
-Legends,Malcolm Marshall,West Indies,Fast bowler
-Legends,Brian Lara,West Indies,Batter
-Legends,Shane Warne,Australia,Leg-spinner
-Legends,Rahul Dravid,India,Batter
-Legends,Allan Border,Australia,Batter
-Legends,Sourav Ganguly,India,Batter
-Legends,Clive Lloyd,West Indies,Batter
-Legends,Javed Miandad,Pakistan,Batter
-Legends,Michael Holding,West Indies,Fast bowler
-Legends,Waqar Younis,Pakistan,Fast bowler
-Legends,Anil Kumble,India,Leg-spinner
+id,name,category
+virat-kohli,Virat Kohli,ipl
+ms-dhoni,MS Dhoni,ipl
+rohit-sharma,Rohit Sharma,ipl
+suresh-raina,Suresh Raina,ipl
+chris-gayle,Chris Gayle,ipl
+ab-de-villiers,AB de Villiers,ipl
+david-warner,David Warner,ipl
+jasprit-bumrah,Jasprit Bumrah,ipl
+lasith-malinga,Lasith Malinga,ipl
+ravindra-jadeja,Ravindra Jadeja,ipl
+andre-russell,Andre Russell,ipl
+sunil-narine,Sunil Narine,ipl
+rashid-khan,Rashid Khan,ipl
+yuzvendra-chahal,Yuzvendra Chahal,ipl
+shikhar-dhawan,Shikhar Dhawan,ipl
+kl-rahul,KL Rahul,ipl
+hardik-pandya,Hardik Pandya,ipl
+dwayne-bravo,Dwayne Bravo,ipl
+shane-watson,Shane Watson,ipl
+rishabh-pant,Rishabh Pant,ipl
+suryakumar-yadav,Suryakumar Yadav,t20
+babar-azam,Babar Azam,t20
+jos-buttler,Jos Buttler,t20
+glenn-maxwell,Glenn Maxwell,t20
+rashid-khan,Rashid Khan,t20
+virat-kohli,Virat Kohli,t20
+rohit-sharma,Rohit Sharma,t20
+jasprit-bumrah,Jasprit Bumrah,t20
+mohammad-rizwan,Mohammad Rizwan,t20
+aaron-finch,Aaron Finch,t20
+david-warner,David Warner,t20
+kane-williamson,Kane Williamson,t20
+hardik-pandya,Hardik Pandya,t20
+shaheen-afridi,Shaheen Afridi,t20
+wanindu-hasaranga,Wanindu Hasaranga,t20
+sam-curran,Sam Curran,t20
+jofra-archer,Jofra Archer,t20
+trent-boult,Trent Boult,t20
+travis-head,Travis Head,t20
+nicholas-pooran,Nicholas Pooran,t20
+sachin-tendulkar,Sachin Tendulkar,odi
+virat-kohli,Virat Kohli,odi
+rohit-sharma,Rohit Sharma,odi
+ms-dhoni,MS Dhoni,odi
+ricky-ponting,Ricky Ponting,odi
+ab-de-villiers,AB de Villiers,odi
+kumar-sangakkara,Kumar Sangakkara,odi
+sanath-jayasuriya,Sanath Jayasuriya,odi
+jacques-kallis,Jacques Kallis,odi
+wasim-akram,Wasim Akram,odi
+glenn-mcgrath,Glenn McGrath,odi
+muttiah-muralitharan,Muttiah Muralitharan,odi
+shahid-afridi,Shahid Afridi,odi
+adam-gilchrist,Adam Gilchrist,odi
+jasprit-bumrah,Jasprit Bumrah,odi
+babar-azam,Babar Azam,odi
+kane-williamson,Kane Williamson,odi
+ben-stokes,Ben Stokes,odi
+mitchell-starc,Mitchell Starc,odi
+shakib-al-hasan,Shakib Al Hasan,odi
+joe-root,Joe Root,test
+steve-smith,Steve Smith,test
+kane-williamson,Kane Williamson,test
+virat-kohli,Virat Kohli,test
+ben-stokes,Ben Stokes,test
+jasprit-bumrah,Jasprit Bumrah,test
+james-anderson,James Anderson,test
+stuart-broad,Stuart Broad,test
+pat-cummins,Pat Cummins,test
+ravichandran-ashwin,Ravichandran Ashwin,test
+ravindra-jadeja,Ravindra Jadeja,test
+rishabh-pant,Rishabh Pant,test
+kagiso-rabada,Kagiso Rabada,test
+nathan-lyon,Nathan Lyon,test
+marnus-labuschagne,Marnus Labuschagne,test
+mitchell-starc,Mitchell Starc,test
+cheteshwar-pujara,Cheteshwar Pujara,test
+ajinkya-rahane,Ajinkya Rahane,test
+shubman-gill,Shubman Gill,test
+yashasvi-jaiswal,Yashasvi Jaiswal,test
+don-bradman,Don Bradman,legends
+garfield-sobers,Garfield Sobers,legends
+viv-richards,Viv Richards,legends
+sunil-gavaskar,Sunil Gavaskar,legends
+kapil-dev,Kapil Dev,legends
+imran-khan,Imran Khan,legends
+ian-botham,Ian Botham,legends
+richard-hadlee,Richard Hadlee,legends
+dennis-lillee,Dennis Lillee,legends
+malcolm-marshall,Malcolm Marshall,legends
+brian-lara,Brian Lara,legends
+shane-warne,Shane Warne,legends
+rahul-dravid,Rahul Dravid,legends
+allan-border,Allan Border,legends
+sourav-ganguly,Sourav Ganguly,legends
+clive-lloyd,Clive Lloyd,legends
+javed-miandad,Javed Miandad,legends
+michael-holding,Michael Holding,legends
+waqar-younis,Waqar Younis,legends
+anil-kumble,Anil Kumble,legends

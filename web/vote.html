@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote - Cricket Voting App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1 id="title">Vote</h1></header>
+  <main>
+    <a class="back" href="index.html">&larr; Back to home</a>
+    <div id="banner" class="banner">Loading...</div>
+
+    <div class="namebar">
+      <label for="name">Your display name:</label>
+      <input id="name" maxlength="30" placeholder="e.g. Asha">
+    </div>
+
+    <div id="message" class="message"></div>
+    <ul id="players" class="players"></ul>
+  </main>
+  <script src="common.js"></script>
+  <script src="vote.js"></script>
+</body>
+</html>

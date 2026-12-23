@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cricket Voting App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Cricket Voting App</h1></header>
+  <main>
+    <div id="banner" class="banner">Loading...</div>
+
+    <div id="final-section" hidden>
+      <h2>Final poll</h2>
+      <div class="boxes"><a class="box final" href="vote.html?c=overall">Vote in the final</a></div>
+      <h2>Overall top 5</h2>
+      <div id="overall" class="card"></div>
+    </div>
+
+    <h2>Pick a category and vote</h2>
+    <div id="boxes" class="boxes"></div>
+
+    <h2>Current top 5 (round 1)</h2>
+    <div id="top5" class="top5-grid"></div>
+  </main>
+  <script src="common.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

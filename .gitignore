@@ -1,5 +1,12 @@
-.terraform/
+# Secrets and local settings
+.env
+*.tfvars
 *.tfstate
 *.tfstate.*
-*.tfvars
-.env
+.terraform/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
