@@ -31,3 +31,12 @@
 - A resource group cannot change region, so changing the location replaced the (empty) resource group.
 - AKS control plane is free. I pay for the node VM, so I run az aks stop at the end of each session.
 - kubectl reads ~/.kube/config for the cluster address and login. That file is never committed or shared.
+
+# Day 5 notes
+
+- The cluster can't see my laptop's images, so I push them to ACR. Images are tagged with the git commit (acrcri19420.azurecr.io/cri-api:<commit>).
+- az acr login uses my Azure login, so there is no registry password. The AcrPull role lets the cluster pull the same images.
+- A Deployment keeps the wanted number of pods running. I deleted a pod and a new one appeared by itself.
+- The YAML file is the source of truth. kubectl scale is temporary and the next kubectl apply puts it back to what the file says.
+- kubectl port-forward is only a tunnel from my laptop to a pod (laptop port : container port). It is not how users reach the app.
+- /health returned 200 and /ready returned 503 because REDIS_HOST=redis has no Service yet. Alive is not the same as ready.
