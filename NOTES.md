@@ -13,3 +13,12 @@
 - Tagging with the git commit hash makes every image traceable to its code.
 - Azure CLI and Terraform are installed in WSL Ubuntu and I am logged in to Azure with `az login`.
 - Skipped for now: Trivy scan, tests in a container, image-size experiment, restart policy.
+
+# Day 3 notes
+
+- Terraform keeps a state file of what it built. I store it in an Azure Storage account (remote backend) so it survives my laptop.
+- The storage account for the state was created by hand with az, because Terraform needs it before it can run. I use my Azure login (Azure AD auth) for the backend, not storage keys.
+- Two resource groups: rg-cri-tfstate (state storage, never destroyed) and rg-cri-app (what Terraform builds, safe to destroy).
+- Free Azure subscriptions need resource providers registered (ContainerService, ContainerRegistry and so on) before they can be used.
+- Free credit expires on Jan 4, 2027. Decide about pay-as-you-go on Jan 3.
+- Azure DevOps organization and private project created. Free tier: 1 Microsoft-hosted parallel job, 1800 minutes per month.
