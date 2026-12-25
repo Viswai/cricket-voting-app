@@ -29,3 +29,24 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 - Compare the app's environment variables with the real service names first when a dependency is unreachable.
 - OPEN: log the Redis error message in the API (the 503 handler logged nothing about the cause).
 - On AKS: a failing readiness probe would remove the pod from the Service, so users would not be sent to a pod that cannot work.
+
+## Incident 2: no usable VM size in Central India (caught before apply)
+
+**Date:** 2026-12-25 (Day 4)
+
+**Symptom:** Before creating the AKS node pool, `az vm list-skus --location centralindia --size Standard_D2` with a filter for unrestricted sizes returned nothing.
+
+**Investigation:**
+1. Checked quota: `az vm list-usage` showed 4 regional vCPUs, 0 used. So quota was not the problem.
+2. Listed D2, B2 and F2 sizes with their restriction reason. Every row said `NotAvailableForSubscription`.
+3. Queried all unrestricted sizes with 2 to 4 vCPUs and at least 4 GB memory. Result: empty.
+4. Ran the same query across other regions in a loop. West India was also empty. South India had `Standard_D2ads_v5` (2 vCPU, 8 GB).
+5. Checked quota in South India: 4 regional vCPUs and 4 for the DADSv5 family, 0 used.
+
+**Root cause:** Quota (how many cores I may use) and availability (which sizes my subscription may use in a region) are separate limits. My free subscription had no sizes available in Central India that fit an AKS node.
+
+**Fix:** Moved the app resources to South India and set `node_vm_size = "Standard_D2ads_v5"` in terraform.tfvars. The plan replaced the empty resource group (a resource group cannot change region). The state resource group in Central India was not touched. Apply then succeeded.
+
+**Lesson:** Check both quota and size availability before `terraform apply` for any VM-based resource. A failed AKS create wastes 10 minutes and can leave half-built resources.
+
+**Follow-up:** None. State storage (Central India) and the cluster (South India) are in different regions, which is fine.
