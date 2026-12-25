@@ -22,3 +22,12 @@
 - Free Azure subscriptions need resource providers registered (ContainerService, ContainerRegistry and so on) before they can be used.
 - Free credit expires on Jan 4, 2027. Decide about pay-as-you-go on Jan 3.
 - Azure DevOps organization and private project created. Free tier: 1 Microsoft-hosted parallel job, 1800 minutes per month.
+
+# Day 4 notes
+
+- Terraform variables keep names and sizes out of the code. terraform.tfvars holds the real values (not committed). terraform.tfvars.example is committed.
+- ACR stores my images. AKS runs them. The AcrPull role lets the cluster pull images without passwords.
+- My free subscription blocks many VM sizes per region (NotAvailableForSubscription). I checked sizes and quota with az vm list-skus and az vm list-usage before applying. Central India had nothing usable, South India had Standard_D2ads_v5.
+- A resource group cannot change region, so changing the location replaced the (empty) resource group.
+- AKS control plane is free. I pay for the node VM, so I run az aks stop at the end of each session.
+- kubectl reads ~/.kube/config for the cluster address and login. That file is never committed or shared.

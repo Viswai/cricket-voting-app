@@ -1,3 +1,5 @@
-location    = "Centralindia"
-project     = "cri"
-environment = "dev"
+location     = "southindia"
+project      = "cri"
+environment  = "dev"
+acr_name     = "acrcri19420"
+node_vm_size = "Standard_D2ads_v5"
