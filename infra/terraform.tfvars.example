@@ -1,0 +1,3 @@
+location    = "Centralindia"
+project     = "cri"
+environment = "dev"

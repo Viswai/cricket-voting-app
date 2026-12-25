@@ -1,8 +1,8 @@
 resource "azurerm_resource_group" "app" {
-  name     = "rg-cri-app"
-  location = "centralindia"
+  name     = "rg-${var.project}-app"
+  location = var.location
   tags = {
-    project = "cri"
-    env     = "dev"
+    project = var.project
+    env     = var.environment
   }
 }
