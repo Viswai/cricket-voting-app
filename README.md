@@ -109,3 +109,7 @@ Covered: vote accepted, duplicate rejected, vote after the deadline rejected, ti
 - The deadline uses the server clock.
 - A vote is saved in two Redis steps (mark voter, then count). If Redis dies between the two, that person's vote is lost but marked as used. Rare, and acceptable here.
 - Player names are only text. No photos, logos or team marks.
+
+## Learning notes
+
+- [Kubernetes notes: flows and diagrams](docs/kubernetes-notes.md)
