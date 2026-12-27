@@ -21,3 +21,16 @@ spec:
           envFrom:
             - configMapRef:
                 name: api-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: cri
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 8000
+      targetPort: 8000

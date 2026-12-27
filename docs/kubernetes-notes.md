@@ -116,3 +116,163 @@ The name leads to the Service. The label leads from the Service to the pod.
 - `labels` (under `template`) belongs to the pod. It is the sticker.
 - `matchLabels` (under `selector`) belongs to the Deployment. It is the rule for which stickers count as its pods.
 - Matching labels do not start a pod. They only let the Deployment recognise and count its pods. The kubelet starts the pod.
+
+## 5. How a Service reaches its pods (the endpoint list)
+
+```mermaid
+flowchart LR
+    API["API pod<br/>REDIS_HOST=redis"] -->|"1. look up the name redis"| DNS["Cluster DNS"]
+    DNS -->|"2. Service address"| API
+    API -->|"3. request to the Service"| SVC["Service redis<br/>selector app=redis<br/>port 6379 to targetPort 6379"]
+    POD["Pod redis<br/>label app=redis"] -.->|"label matches and pod is Ready"| EP["Endpoint list<br/>built automatically"]
+    EP -->|"pod IPs and ports"| SVC
+    SVC -->|"4. forward to a pod from the list"| POD
+```
+
+### Steps
+
+1. The Service has a fixed name and address, and a selector (`app: redis`).
+2. Kubernetes watches for Ready pods with that label and keeps a list of their IP and port. This is the endpoint list. Nobody edits it by hand.
+3. The API sends its request to the Service name. DNS turns the name into the Service address.
+4. The node (kube-proxy) picks an IP from the list and forwards the request to that pod on `targetPort`.
+5. If the pod is replaced, it has a new IP and the same label. The list updates by itself. The Service name and address do not change, and the API config does not change.
+
+The name leads to the Service. The label leads from the Service to the pod.
+
+### What each box does
+
+| Box | Job |
+|---|---|
+| API pod | Only knows the name `redis` (from `REDIS_HOST`). Never sees the pod IP |
+| Cluster DNS | Turns a Service name into the Service address |
+| Service | Stable name and address. Does not process traffic itself |
+| Endpoint list | Current pod IPs matching the selector. Created and updated by Kubernetes |
+| Pod redis | The real destination. Its label is the link from the Service |
+
+`port` is what clients connect to on the Service. `targetPort` is the port on the pod the traffic is forwarded to, and should match the pod's `containerPort`.
+
+Look at the list yourself: `kubectl get endpointslices -l kubernetes.io/service-name=redis`, then delete the pod and look again. The slice stays, and its IP changes.
+
+## 6. Where a user request goes (built vs planned)
+
+Status on 2026-12-28.
+
+```mermaid
+flowchart LR
+    U["User browser"] --> LB["Load balancer<br/>public IP, Day 7"]
+    LB --> ING["Ingress, Day 7"]
+    ING --> WSVC["Web Service, Part 4"]
+    WSVC --> WPOD["Web pod nginx, Part 4"]
+    WPOD -->|"/api"| ASVC["API Service"]
+    ASVC --> APOD["API pod"]
+    APOD --> R["Redis Service and pod"]
+    classDef built fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef planned fill:#EFEFEF,stroke:#5E5E5E,color:#2C2C2C,stroke-dasharray:4 3
+    class ASVC,APOD,R built
+    class LB,ING,WSVC,WPOD planned
+```
+
+### Steps
+
+1. Built: the API pod and its Service, the Redis pod and its Service.
+2. A user request today goes nowhere. No public IP points at the cluster and nothing inside it listens for outside traffic. Only I can reach the API, through `kubectl port-forward`.
+3. Part 4 adds the web pod (nginx) and its Service. nginx serves the page and forwards `/api` to the API Service by name.
+4. Day 7 adds the public IP, the Azure load balancer and the Ingress. Then a browser can enter.
+5. Full path: browser, load balancer, Ingress, web Service, web pod. The page's JavaScript calls `/api`, nginx forwards it to the API Service, then the API pod, which uses Redis. The answer comes back the same way.
+
+Redis is only reachable from inside the cluster, on purpose.
+
+### What each box does
+
+| Box | Job |
+|---|---|
+| Load balancer | Azure resource with a public IP. The only thing the internet can reach |
+| Ingress | Router inside the cluster. Decides which Service gets a request |
+| Web Service and pod | nginx serves the page and proxies `/api` |
+| API Service and pod | Flask API, reads and writes votes |
+| Redis | The data. Internal only |
+
+## 7. ConfigMap changes and when they reach the container
+
+```mermaid
+sequenceDiagram
+    participant CM as ConfigMap api-config
+    participant P1 as Old pod container
+    participant P2 as New pod container
+    participant U as kubectl
+    CM->>P1: values copied into the environment at container start
+    U->>CM: apply with a changed VOTING_DEADLINE
+    Note over P1: environment unchanged, still the old value
+    U->>P1: exec env shows the old value
+    U->>P2: rollout restart starts a new pod
+    CM->>P2: current values copied at start
+    U->>P2: exec env shows the new value
+    Note over P1: removed once the new pod is Ready
+```
+
+### Steps
+
+1. When a container starts, Kubernetes copies the ConfigMap keys into its environment, once.
+2. `kubectl apply` on a changed ConfigMap updates only the stored object. A running container is never changed.
+3. `kubectl exec deploy/api -- env` runs `env` inside the live container. It shows the container, not the ConfigMap or the YAML. It still shows the old value.
+4. `kubectl rollout restart deploy/api` makes the Deployment replace its pods. The new pod starts, reads the current ConfigMap, and shows the new value. The old pod is removed after the new one is Ready, so there is no downtime.
+
+Rule: a ConfigMap used as environment variables only reaches a container when it restarts. Secrets behave the same way.
+
+## 8. Creating and testing the API Service
+
+```mermaid
+sequenceDiagram
+    participant K as kubectl
+    participant A as API server
+    participant E as Endpoint list
+    participant C as curltest pod
+    participant D as Cluster DNS
+    participant S as Service api
+    participant P as API pod
+    K->>A: apply, Service api is stored
+    A->>E: pods labeled app=api become the endpoint list
+    K->>C: kubectl run starts a temporary pod
+    C->>D: where is api
+    D-->>C: Service address
+    C->>S: GET /ready on port 8000
+    S->>P: forwarded to a pod from the list
+    P-->>C: status ready
+    K->>C: pod deleted by --rm
+```
+
+### Steps
+
+1. `kubectl apply -f k8s/api-deployment.yaml` creates the Service. The Deployment part says `unchanged`.
+2. Kubernetes builds the endpoint list from pods labeled `app=api`.
+3. A temporary pod runs `curl http://api:8000/ready` from inside the cluster, the way the web pod's nginx will.
+4. DNS resolves `api` to the Service, the Service forwards to the API pod, and the answer is `{"status":"ready"}`.
+5. `--rm` deletes the temporary pod. The `couldn't attach to pod` warning is harmless: kubectl falls back to streaming the logs, so the result prints twice.
+
+The Service is called `api` because nginx will use that name, as it did in Docker Compose.
+
+## 9. Commands used so far
+
+- `az aks start|stop --resource-group rg-cri-app --name aks-cri-dev`: start or stop the node. Stopping means no VM charge.
+- `az aks show -g rg-cri-app -n aks-cri-dev --query powerState.code -o tsv`: Running or Stopped.
+- `kubectl config set-context --current --namespace=cri`: use the `cri` namespace by default.
+- `kubectl apply -f <file>`: create or update objects from a file.
+- `kubectl get pods [-o wide] [-w]`: list pods. `-o wide` adds IP and node, `-w` watches changes.
+- `kubectl get svc`: list Services and their fixed addresses.
+- `kubectl get endpointslices -l kubernetes.io/service-name=<name>`: the pod IPs behind a Service.
+- `kubectl describe pod -l app=api`: details and events. Read the Events at the bottom first when a pod will not start.
+- `kubectl logs deploy/api`: container logs. `deploy/<name>` picks one pod of that Deployment.
+- `kubectl exec deploy/api -- env`: run one command inside the live container.
+- `kubectl port-forward deploy/api 8080:8000`: tunnel from laptop port 8080 to container port 8000.
+- `kubectl delete pod -l app=redis`: delete pods by label. The Deployment replaces them.
+- `kubectl scale deploy/api --replicas=3`: temporary change. The next `apply` resets it to the file.
+- `kubectl rollout restart deploy/api` and `kubectl rollout status deploy/api`: replace pods one at a time and wait for it.
+- `kubectl run curltest --rm -i --restart=Never --image=curlimages/curl -- curl -s http://api:8000/ready`: a temporary pod to test a Service name from inside the cluster.
+
+## 10. Files in k8s/
+
+| File | Holds |
+|---|---|
+| `api-deployment.yaml` | API Deployment and API Service |
+| `api-configmap.yaml` | ConfigMap `api-config` (Redis host and port, voting deadline) |
+| `redis.yaml` | Redis Deployment and Redis Service |
