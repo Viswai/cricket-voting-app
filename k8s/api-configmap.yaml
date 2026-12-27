@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: cri
+data:
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  VOTING_DEADLINE: "2027-01-11T23:59:00+05:30"
