@@ -40,3 +40,11 @@
 - The YAML file is the source of truth. kubectl scale is temporary and the next kubectl apply puts it back to what the file says.
 - kubectl port-forward is only a tunnel from my laptop to a pod (laptop port : container port). It is not how users reach the app.
 - /health returned 200 and /ready returned 503 because REDIS_HOST=redis has no Service yet. Alive is not the same as ready.
+
+# Day 6 notes
+
+- Redis has a Deployment and a Service named redis. The API reaches it by that name, never by pod IP. The Service finds pods by label (selector), and Kubernetes keeps the endpoint list of pod IPs up to date when a pod is replaced.
+- API settings live in a ConfigMap and reach the container as environment variables. Changing the ConfigMap does not change a running container. kubectl rollout restart starts new pods that read the new value.
+- Service port is what clients connect to. targetPort must equal the port the app really listens on (nginx.conf listen 80). containerPort is only a note. A wrong targetPort gives connection refused even when the pod is Running (incident 3).
+- kubectl exec ... env shows the live container environment, not the YAML. kubectl port-forward svc/web tests a Service from my laptop.
+- The app now runs fully inside the cluster (web, API, Redis). A user cannot reach it yet: no public IP, load balancer or Ingress until Day 7. Redis stays internal only.
