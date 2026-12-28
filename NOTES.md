@@ -48,3 +48,10 @@
 - Service port is what clients connect to. targetPort must equal the port the app really listens on (nginx.conf listen 80). containerPort is only a note. A wrong targetPort gives connection refused even when the pod is Running (incident 3).
 - kubectl exec ... env shows the live container environment, not the YAML. kubectl port-forward svc/web tests a Service from my laptop.
 - The app now runs fully inside the cluster (web, API, Redis). A user cannot reach it yet: no public IP, load balancer or Ingress until Day 7. Redis stays internal only.
+
+## Day 7 (2026-12-29)
+- Changed the web Service to `type: LoadBalancer`. AKS created an Azure LB rule and a public IP; the app opened from a phone on mobile data and a vote worked.
+- Request path: phone, public IP, Azure LB (port 80), NodePort and kube-proxy on the node, web Service, nginx in the web pod, then api Service, API pod, redis Service, Redis pod. Only web is public; API and Redis stay ClusterIP.
+- A public IP is rented per hour while it exists. The cluster has two: one for the web Service and one for outbound traffic.
+- Incidents 4 to 6: file saved in the old folder after a rename, harmless warnings after AKS stop/start (new node VM, same public IP), and a 502 drill from scaling the API to 0.
+- Within hours of going public the web logs showed internet scanners. The app has no login, so it stays public only while testing, and Redis still has no volume.

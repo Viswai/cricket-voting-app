@@ -69,3 +69,15 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Lesson:** When a Service refuses connections but the pod is Running, compare the Endpoints port in `kubectl describe svc` with the port the app really listens on (here, `listen` in nginx.conf). Running pods do not prove the Service points at the right port.
 
 **Follow-up:** Consider a named port (`name: http` on the container, `targetPort: http` on the Service) so the number is written only once.
+
+## Incident 6: page loads but every /api call returns 502 (2026-12-29)
+
+**Symptom:** `curl /` returned 200, but `curl /api/categories` returned `502 Bad Gateway` from nginx. This was a planned drill: I scaled the API to 0 to practise the investigation.
+
+**Investigation:** The `Server: nginx` header showed the web pod answered, so the LB, NodePort and nginx were healthy. `kubectl logs deploy/web | grep "\[error\]"` showed `connect() failed (111: Connection refused)` to `http://10.0.181.144:8000`, which is the api Service's ClusterIP. `kubectl describe svc api` showed Selector `app=api` and an empty `Endpoints` line. `kubectl get deploy api` showed `READY 0/0`.
+
+**Root cause:** The Deployment was at 0 replicas, so no pod matched the Service selector and the endpoint list was empty. kube-proxy had nothing to forward to, so it refused the connection, and nginx turned that into a 502. The Service and its DNS name still existed, which is why this was "connection refused" and not "host not found".
+
+**Fix:** `kubectl apply -f k8s/api-deployment.yaml` set replicas back to the file's value of 1. The endpoint list refilled and `/api/categories` returned 200.
+
+**Prevention:** Read the Service's `Endpoints` line first when a backend fails. `READY 0/0` means "0 wanted", not a crash. Keep changes in the YAML file and apply it, because a manual `kubectl scale` makes the cluster differ from the file.
