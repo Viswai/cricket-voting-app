@@ -114,3 +114,4 @@ Covered: vote accepted, duplicate rejected, vote after the deadline rejected, ti
 
 - [Kubernetes notes: flows and diagrams](docs/kubernetes-notes.md)
 - [Mock interview 1: questions and answers](docs/interview-1.md)
+- [Mock interview 1: questions and answers](docs/interview-1.md)
