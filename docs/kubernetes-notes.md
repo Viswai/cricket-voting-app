@@ -276,3 +276,52 @@ The Service is called `api` because nginx will use that name, as it did in Docke
 | `api-deployment.yaml` | API Deployment and API Service |
 | `api-configmap.yaml` | ConfigMap `api-config` (Redis host and port, voting deadline) |
 | `redis.yaml` | Redis Deployment and Redis Service |
+
+## 11. Service port, targetPort and containerPort
+
+```mermaid
+flowchart LR
+    C["Ingress or any client"] -->|"port 80"| S["Service web<br/>port 80, targetPort 80"]
+    S -->|"forwards to targetPort"| N["nginx in the web pod<br/>listen 80 in nginx.conf"]
+    NOTE["containerPort 80<br/>a note only"] -.-> N
+```
+
+### Steps
+
+1. A client reaches the Service on its own `port`.
+2. The Service has no access to the Deployment. It only knows its selector, so `targetPort` tells it which port to use on the pods it found.
+3. `targetPort` must equal the port the app really listens on. That port is set by the app (nginx.conf `listen`), not by Kubernetes.
+4. `containerPort` is only a note. Kubernetes does not open or check it. A wrong value alone breaks nothing, but keep it equal so the files tell the truth.
+5. If `targetPort` is wrong, the Service forwards to a port where nothing listens, and the connection is refused. See incident 3 in INCIDENTS.md.
+
+Check: `kubectl describe svc web` shows `TargetPort` and `Endpoints`. The port at the end of `Endpoints` must match the app's real port.
+
+## 12. Page load vs API call
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant I as Ingress
+    participant W as Web Service and pods
+    participant A as API Service and pods
+    participant R as Redis
+    B->>I: GET / (load the page)
+    I->>W: path / goes to web
+    W-->>B: HTML, JavaScript, CSS
+    B->>I: POST /api/vote (JavaScript runs)
+    I->>A: path /api goes to API
+    A->>R: write the vote through the Redis Service
+    R-->>A: ok
+    A-->>B: result, same path back
+```
+
+### Steps
+
+1. The browser loads the page: path `/` goes to the web Service and its nginx pods.
+2. The page's JavaScript then calls `/api/...`. The Ingress sends `/api` to the API Service and its pods.
+3. The API pod reads and writes Redis through the Redis Service. Redis is never reachable from outside.
+4. The answer returns along the same path.
+
+The Ingress and load balancer are built on Day 7. Until then I test with `kubectl port-forward svc/web 8081:80`.
+
+`k8s/web.yaml` holds the web Deployment and the web Service.

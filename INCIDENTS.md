@@ -50,3 +50,22 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Lesson:** Check both quota and size availability before `terraform apply` for any VM-based resource. A failed AKS create wastes 10 minutes and can leave half-built resources.
 
 **Follow-up:** None. State storage (Central India) and the cluster (South India) are in different regions, which is fine.
+
+## Incident 3: web Service sent traffic to a port nothing listens on
+
+**Date:** 2026-12-28 (Day 6)
+
+**Symptom:** `kubectl port-forward svc/web 8081:80` printed `error forwarding port 8080 ... connection refused`. `curl localhost:8081/` returned `Empty reply from server`, then `Failed to connect`. The web pod itself was `Running`.
+
+**Investigation:**
+1. Read the error: `remotePort=8080` and `failed to connect to localhost:8080 inside namespace ... connection refused`. So the tunnel was aiming at port 8080 on the pod, and nothing listened there.
+2. `grep` on web/nginx.conf showed `listen 80`. So nginx listens on 80, not 8080.
+3. `k8s/web.yaml` had `containerPort: 8080` and Service `targetPort: 8080`. Both disagreed with nginx.
+
+**Root cause:** The Service's `targetPort` pointed at 8080, but nginx listens on 80. A Service does not check its targetPort against the app, and the pod stayed Running, so Kubernetes showed no error. `containerPort` was also wrong, but it is only a note and breaks nothing by itself.
+
+**Fix:** Set `containerPort` and `targetPort` to 80 in web.yaml and re-applied. `kubectl describe svc web` showed `Endpoints: 10.244.0.166:80`. Then `/` and `/api/categories` through the Service both returned 200.
+
+**Lesson:** When a Service refuses connections but the pod is Running, compare the Endpoints port in `kubectl describe svc` with the port the app really listens on (here, `listen` in nginx.conf). Running pods do not prove the Service points at the right port.
+
+**Follow-up:** Consider a named port (`name: http` on the container, `targetPort: http` on the Service) so the number is written only once.
