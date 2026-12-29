@@ -81,3 +81,27 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** `kubectl apply -f k8s/api-deployment.yaml` set replicas back to the file's value of 1. The endpoint list refilled and `/api/categories` returned 200.
 
 **Prevention:** Read the Service's `Endpoints` line first when a backend fails. `READY 0/0` means "0 wanted", not a crash. Keep changes in the YAML file and apply it, because a manual `kubectl scale` makes the cluster differ from the file.
+
+## Incident 7: Redis pod stuck Pending because the PVC never bound (2026-12-30)
+
+**Symptom:** After adding a volume to Redis, the new Redis pod stayed `Pending` for over 15 minutes and `kubectl get pvc` showed the claim `Pending`. The old Redis pod was already gone (strategy `Recreate`), so the app had no Redis and voting failed.
+
+**Investigation:** `kubectl describe pod -l app=redis` showed `FailedScheduling: pod has unbound immediate PersistentVolumeClaims`. `kubectl describe pvc redis-data` showed `ProvisioningFailed ... from persistentvolume-controller: storageclass "standard" not found`. `kubectl get storageclass` listed `default`, `managed-csi` and others, but no `standard`.
+
+**Root cause:** I wrote `storageClassName: standard`, a name used on other platforms. AKS has no such class, so the persistent volume controller could not find a driver to create the disk, the claim stayed unbound, and the scheduler would not place the pod.
+
+**Fix:** Scaled Redis to 0, deleted the PVC (the class is immutable and the pvc-protection finalizer blocks deletion while a pod uses it), changed the class to `managed-csi`, applied the claim and `redis.yaml` again. The claim became `Bound` and an Azure disk was created.
+
+**Prevention:** Run `kubectl get storageclass` and copy a name from it, never from a tutorial. Read the PVC's events when a claim stays Pending. With `Recreate`, a broken volume means downtime, so check the claim before changing the Deployment.
+
+## Incident 8: kubectl apply rejected the Redis Deployment (2026-12-30)
+
+**Symptom:** `kubectl apply -f k8s/redis.yaml` failed with `strict decoding error: unknown field "spec.template.volumes"`.
+
+**Investigation:** The error names the exact path. Comparing it with `spec.template.spec.containers` showed `volumes` was one level too high. `kubectl explain deployment.spec.template.spec.volumes` worked, while `...template.volumes` did not.
+
+**Root cause:** The `volumes:` block was indented to the same level as `spec:` (inside `template`) and not inside the pod `spec:`, next to `containers:`.
+
+**Fix:** Moved `volumes:` to the same indentation as `containers:`, then confirmed with `grep` and applied.
+
+**Prevention:** Read the field path in the error message. Use `kubectl explain` to see where a field belongs, and `kubectl apply --dry-run=server -f file.yaml` to check a file before applying it.

@@ -19,6 +19,15 @@ spec:
           args: ["--appendonly", "yes"]
           ports:
             - containerPort: 6379
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: redis-data
+  strategy:
+    type: Recreate
 
 ---
 apiVersion: v1

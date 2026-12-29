@@ -55,3 +55,10 @@
 - A public IP is rented per hour while it exists. The cluster has two: one for the web Service and one for outbound traffic.
 - Incidents 4 to 6: file saved in the old folder after a rename, harmless warnings after AKS stop/start (new node VM, same public IP), and a 502 drill from scaling the API to 0.
 - Within hours of going public the web logs showed internet scanners. The app has no login, so it stays public only while testing, and Redis still has no volume.
+
+## Day 8, part 1 (2026-12-30)
+- Proved the problem: deleting the Redis pod lost all votes (`DBSIZE` 3 to 0), because `/data` lived inside the container even with `--appendonly yes`.
+- Fix: PVC `redis-data` (1Gi, ReadWriteOnce, class `managed-csi`) plus `volumeMounts` and `volumes` in the Redis Deployment, with `strategy: Recreate`. The CSI driver creates an Azure managed disk and a PV.
+- After deleting the pod, `DBSIZE` stayed 9 and the votes survived. The disk survives pod deletion and cluster stop, but not deleting the PVC (reclaim policy Delete) or `terraform destroy`.
+- Incidents 7 and 8: wrong storage class name (`standard`, which AKS does not have) left the PVC and pod Pending; a mis-indented `volumes:` block was rejected by apply.
+- Read the events (`describe pvc`, `describe pod`) before guessing; the controller named in the event's From column tells you who is failing.
