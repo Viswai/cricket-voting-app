@@ -105,3 +105,17 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** Moved `volumes:` to the same indentation as `containers:`, then confirmed with `grep` and applied.
 
 **Prevention:** Read the field path in the error message. Use `kubectl explain` to see where a field belongs, and `kubectl apply --dry-run=server -f file.yaml` to check a file before applying it.
+
+## Incident 9: Pod in CrashLoopBackOff because it exceeded its memory limit (OOMKilled) (2026-12-30)
+
+**Related files:** `demos/requests-limits/oom-killed.yaml` (the failing pod) and `demos/requests-limits/resource-demo.yaml` (the requests and limits demo pod used before it, for QoS).
+
+**Symptom:** A test pod cycled between `OOMKilled`, `CrashLoopBackOff` and `Running`, with a growing restart count. `kubectl logs` showed nothing.
+
+**Investigation:** `kubectl describe pod` showed Last State Terminated with Reason `OOMKilled`. The container's memory limit was 128Mi, while the code allocated 200MB. `logs --previous` was empty because the kill happened during the allocation, before the app printed anything.
+
+**Root cause:** The container tried to use more memory than its limit. The kernel's OOM killer sent SIGKILL (exit code 137), the kubelet restarted it after a growing back-off delay, and the same code hit the same limit again.
+
+**Fix:** The file keeps the failing version on purpose. Raising `limits.memory` above 200Mi, or allocating less than 128Mi in the code, stops the kills. (Update this line if you test the fix.)
+
+**Prevention:** Size limits from real usage (`kubectl top pods`), leave headroom, and read `Last State` in `describe` for `CrashLoopBackOff`, because the status alone doesn't give the cause. Exit code 137 means killed by SIGKILL, usually OOMKilled, while an application bug usually gives exit code 1.
