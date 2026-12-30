@@ -62,3 +62,10 @@
 - After deleting the pod, `DBSIZE` stayed 9 and the votes survived. The disk survives pod deletion and cluster stop, but not deleting the PVC (reclaim policy Delete) or `terraform destroy`.
 - Incidents 7 and 8: wrong storage class name (`standard`, which AKS does not have) left the PVC and pod Pending; a mis-indented `volumes:` block was rejected by apply.
 - Read the events (`describe pvc`, `describe pod`) before guessing; the controller named in the event's From column tells you who is failing.
+
+## Day 8, part 2 (2026-12-30)
+- Set requests and limits for api, web and redis. Requests are what the scheduler reserves; limits are the runtime ceiling. CPU is in millicores (`100m`), memory in Mi.
+- QoS: no resources gives BestEffort; requests below limits gives Burstable; requests equal to limits gives Guaranteed.
+- Memory over the limit gives OOMKilled (exit code 137) and then CrashLoopBackOff; CPU over the limit is only throttled. Practised both reading and reproducing OOMKilled in a demo namespace.
+- Incident 10: a request of `500` (cores) left the new API pod Pending; the old pod kept serving during the stuck rolling update.
+- Use `kubectl apply --dry-run=server`, `kubectl explain`, and `jsonpath` to check that a field is where I meant it to be.

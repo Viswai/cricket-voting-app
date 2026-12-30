@@ -22,6 +22,12 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
       volumes:
       - name: data
         persistentVolumeClaim:

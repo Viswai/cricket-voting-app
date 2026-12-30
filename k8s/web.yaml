@@ -17,8 +17,13 @@ spec:
         - name: web
           image: acrcri19420.azurecr.io/cri-web:2caec2f
           ports:
-            - containerPort: 8080
-
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
 ---
 apiVersion: v1
 kind: Service
@@ -26,6 +31,7 @@ metadata:
   name: web
   namespace: cri
 spec:
+  type: LoadBalancer
   selector:
     app: web
   ports:

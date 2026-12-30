@@ -119,3 +119,15 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** The file keeps the failing version on purpose. Raising `limits.memory` above 200Mi, or allocating less than 128Mi in the code, stops the kills. (Update this line if you test the fix.)
 
 **Prevention:** Size limits from real usage (`kubectl top pods`), leave headroom, and read `Last State` in `describe` for `CrashLoopBackOff`, because the status alone doesn't give the cause. Exit code 137 means killed by SIGKILL, usually OOMKilled, while an application bug usually gives exit code 1.
+
+## Incident 10: new API pod stuck Pending with "Insufficient cpu" after adding resources (2026-12-30)
+
+**Symptom:** After adding requests and limits, `kubectl apply` succeeded, but the new API pod stayed `Pending` for hours while the old pod kept running. `kubectl get pods` showed two `api` pods.
+
+**Investigation:** `kubectl describe pod` showed `FailedScheduling: 0/1 nodes are available: 1 Insufficient cpu`. Earlier lines about taints and "no nodes available" were just the node restarting. `kubectl describe node` showed 1900m allocatable CPU with about 760m unreserved. The container-level resources of the Deployment were `{}`, but the pod-level resources (`spec.template.spec.resources`) held `cpu: "500"`.
+
+**Root cause:** Two mistakes. The CPU request was `500` instead of `500m`, which is 500 whole cores, far more than the 1.9-core node. And the `resources:` block was indented at pod level, not under the container, which Kubernetes accepts as a valid pod-level setting, so apply did not fail. A third mistake, wrong nesting of requests and limits inside the block, was caught by `kubectl apply --dry-run=server`.
+
+**Fix:** Used `cpu: 100m`, moved `resources:` under the container (same column as `image:`), fixed the nesting, then applied. The new pod started and the old one was removed by the rolling update.
+
+**Prevention:** Always write CPU in millicores (`100m`). Run `kubectl apply --dry-run=server -f file.yaml` before applying. After applying, verify where a field landed with `kubectl get deploy NAME -o jsonpath=...`, because a successful apply doesn't prove placement. The rolling update kept the old pod serving, so users saw no outage.

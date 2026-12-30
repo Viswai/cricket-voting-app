@@ -21,6 +21,13 @@ spec:
           envFrom:
             - configMapRef:
                 name: api-config
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+
 
 ---
 apiVersion: v1
