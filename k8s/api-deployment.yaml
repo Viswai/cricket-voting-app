@@ -21,6 +21,12 @@ spec:
           envFrom:
             - configMapRef:
                 name: api-config
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: REDIS_PASSWORD
           resources:
             requests:
               memory: "128Mi"

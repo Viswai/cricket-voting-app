@@ -69,3 +69,10 @@
 - Memory over the limit gives OOMKilled (exit code 137) and then CrashLoopBackOff; CPU over the limit is only throttled. Practised both reading and reproducing OOMKilled in a demo namespace.
 - Incident 10: a request of `500` (cores) left the new API pod Pending; the old pod kept serving during the stuck rolling update.
 - Use `kubectl apply --dry-run=server`, `kubectl explain`, and `jsonpath` to check that a field is where I meant it to be.
+
+## Day 8, part 3 (2026-12-31)
+- Redis now needs a password: Redis starts with `--requirepass $(REDIS_PASSWORD)`; the API sends the same password. The password lives in one Secret, `redis-secret`, created from the terminal so it never touches git.
+- The Redis server checks the password, not the Service. The Service only forwards traffic. A Secret only delivers the value; it is base64, not encryption.
+- Secrets are namespaced: a pod can only use Secrets from its own namespace.
+- Incidents 11 and 12: Secret created in the wrong namespace after a kubeconfig refresh, and a wrong `secretKeyRef` key name. Both show as `CreateContainerConfigError`.
+- Day 8 complete: persistent Redis disk, requests and limits, Redis password from a Secret.

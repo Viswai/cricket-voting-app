@@ -131,3 +131,27 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** Used `cpu: 100m`, moved `resources:` under the container (same column as `image:`), fixed the nesting, then applied. The new pod started and the old one was removed by the rolling update.
 
 **Prevention:** Always write CPU in millicores (`100m`). Run `kubectl apply --dry-run=server -f file.yaml` before applying. After applying, verify where a field landed with `kubectl get deploy NAME -o jsonpath=...`, because a successful apply doesn't prove placement. The rolling update kept the old pod serving, so users saw no outage.
+
+## Incident 11: Redis pod in CreateContainerConfigError, secret "redis-secret" not found (2026-12-31)
+
+**Symptom:** After adding `--requirepass` from a Secret, the new Redis pod stayed `CreateContainerConfigError` for about 14 minutes. Redis was down and voting failed.
+
+**Investigation:** `kubectl describe pod` showed `Error: secret "redis-secret" not found`, retried 49 times. `kubectl get secret redis-secret -n cri` found nothing at first, while the Secret had been created. `kubectl get pods` earlier returned `No resources found in default namespace`, so my kubectl default namespace had changed.
+
+**Root cause:** I had run `az aks get-credentials --overwrite-existing`, which rewrote my kubectl context and removed the default namespace `cri`. The Secret was created in `default`, but a pod can only use Secrets from its own namespace (`cri`).
+
+**Fix:** Created the Secret in `cri` with `-n cri`, deleted the one in `default`, and set the context namespace again with `kubectl config set-context --current --namespace=cri`. The kubelet retried and Redis started. The votes were safe on the persistent disk.
+
+**Prevention:** After refreshing credentials, set the default namespace again, or add `-n cri` to commands that create objects. Check where an object landed (`kubectl get secret NAME -n NAMESPACE`) before applying a Deployment that uses it.
+
+## Incident 12: API pod CreateContainerConfigError, "couldn't find key redis-password in Secret" (2026-12-31)
+
+**Symptom:** After the API Deployment referenced the Secret with `secretKeyRef`, the new API pod never became Ready, and voting kept failing.
+
+**Investigation:** `kubectl describe pod` showed `Error: couldn't find key redis-password in Secret cri/redis-secret`. `kubectl describe secret redis-secret` listed the real key name under Data: `REDIS_PASSWORD`. The pod's `Environment` section showed the key it was looking for.
+
+**Root cause:** The `key:` in `secretKeyRef` did not match the Secret's key. Key names are exact (case and underscore versus hyphen). The API server accepts any key name when the Deployment is applied, and only the kubelet checks it when creating the container, so `--dry-run=server` did not catch it.
+
+**Fix:** Changed `key:` to `REDIS_PASSWORD`, applied, and the new pod became Ready. `/api/categories` returned 200 and a vote worked.
+
+**Prevention:** Run `kubectl describe secret NAME` to copy the exact key names. After a rollout, always check that the pod reached Running and Ready, since validation cannot see missing keys. In `describe pod`, `Optional: false` means a missing key blocks the start.
