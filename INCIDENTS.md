@@ -155,3 +155,15 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** Changed `key:` to `REDIS_PASSWORD`, applied, and the new pod became Ready. `/api/categories` returned 200 and a vote worked.
 
 **Prevention:** Run `kubectl describe secret NAME` to copy the exact key names. After a rollout, always check that the pod reached Running and Ready, since validation cannot see missing keys. In `describe pod`, `Optional: false` means a missing key blocks the start.
+
+## Incident 13: pipeline did not start after a push (2026-12-31)
+
+**Symptom:** A manual run of the pipeline succeeded, but pushing to GitHub started nothing. No error appeared anywhere.
+
+**Investigation:** `git log origin/main` confirmed the commit reached GitHub. The Pipelines page showed only the run I started by hand. `azure-pipelines.yml` had `trigger: - master`, while the repository branch is `main`.
+
+**Root cause:** The `trigger:` section lists the branches that start a CI run. It named a branch that doesn't exist, so pushes to `main` matched nothing and were ignored. Manual runs don't use `trigger`, which is why they worked.
+
+**Fix:** Changed the trigger to `main`, pushed, and the next run started automatically with the commit as its reason.
+
+**Prevention:** After creating a pipeline, always push a small change and confirm it triggers. When a pipeline "doesn't run", compare the branch names in `trigger:` with the real branch, and check that the run list shows `Individual CI` and not `Manually run`.
