@@ -11,3 +11,12 @@ steps:
       python3 --version
       docker --version
     displayName: Show tool versions
+  - task: AzureCLI@2
+    displayName: Check ACR access
+    inputs:
+      azureSubscription: sc-cri-azure
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az acr login --name acrcri19420
+        az acr repository list --name acrcri19420 -o table
