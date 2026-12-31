@@ -1,0 +1,13 @@
+trigger:
+  - master
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: echo "Hello from the pipeline"
+    displayName: Say hello
+  - script: |
+      python3 --version
+      docker --version
+    displayName: Show tool versions
