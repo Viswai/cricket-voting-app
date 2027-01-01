@@ -35,7 +35,7 @@ stages:
             displayName: Build API image
           - script: docker build -t $(acrServer)/cri-web:$(shortSha) web
             displayName: Build web image
-          - script: 
+          - script: |
               docker images $(acrServer)/cri-api 
               docker images $(acrServer)/cri-web
             displayName: Show built images
