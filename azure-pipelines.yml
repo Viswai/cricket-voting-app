@@ -33,7 +33,7 @@ stages:
             displayName: Compute short commit hash
           - script: docker build -t $(acrServer)/cri-api:$(shortSha) .
             displayName: Build API image
-          - script: docker build -t $(acrServer)/cri-web:$(shortSha) -f web/Dockerfile .
+          - script: docker build -t $(acrServer)/cri-web:$(shortSha) web
             displayName: Build web image
           - script: docker images $(acrServer)/cri-api $(acrServer)/cri-web
             displayName: Show built images
