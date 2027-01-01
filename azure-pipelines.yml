@@ -4,19 +4,36 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
-steps:
-  - script: echo "Hello from the pipeline"
-    displayName: Say hello
-  - script: |
-      python3 --version
-      docker --version
-    displayName: Show tool versions
-  - task: AzureCLI@2
-    displayName: Check ACR access
-    inputs:
-      azureSubscription: sc-cri-azure
-      scriptType: bash
-      scriptLocation: inlineScript
-      inlineScript: |
-        az acr login --name acrcri19420
-        az acr repository list --name acrcri19420 -o table
+variables:
+  acrServer: acrcri19420.azurecr.io
+
+stages:
+  - stage: Test
+    displayName: Run unit tests
+    jobs:
+      - job: pytest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: pip install -r requirements.txt -r requirements-dev.txt
+            displayName: Install dependencies
+          - script: pytest -q
+            displayName: Run tests
+
+  - stage: Build
+    displayName: Build images
+    dependsOn: Test
+    jobs:
+      - job: docker
+        steps:
+          - script: |
+              SHORT=$(echo "$(Build.SourceVersion)" | cut -c1-7)
+              echo "##vso[task.setvariable variable=shortSha]$SHORT"
+            displayName: Compute short commit hash
+          - script: docker build -t $(acrServer)/cri-api:$(shortSha) .
+            displayName: Build API image
+          - script: docker build -t $(acrServer)/cri-web:$(shortSha) -f web/Dockerfile .
+            displayName: Build web image
+          - script: docker images $(acrServer)/cri-api $(acrServer)/cri-web
+            displayName: Show built images
