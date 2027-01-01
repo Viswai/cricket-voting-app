@@ -68,3 +68,64 @@ stages:
                 az acr login --name acrcri19420
                 docker push $(acrServer)/cri-api:$(shortSha)
                 docker push $(acrServer)/cri-web:$(shortSha)  
+  - stage: Deploy_dev
+    displayName: Deploy to dev
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: dev
+        environment: cri-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: |
+                    SHORT=$(echo "$(Build.SourceVersion)" | cut -c1-7)
+                    sed -i -E "s#(cri-(api|web)):[0-9a-f]{7}#\1:$SHORT#g" k8s/api-deployment.yaml k8s/web.yaml
+                    sed -i 's/type: LoadBalancer/type: ClusterIP/' k8s/web.yaml
+                    grep -n "image:\|type:" k8s/api-deployment.yaml k8s/web.yaml
+                  displayName: Set image tag for this commit
+                - task: AzureCLI@2
+                  displayName: Apply manifests and wait
+                  inputs:
+                    azureSubscription: sc-cri-azure
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      az aks get-credentials --resource-group rg-cri-app --name aks-cri-dev --overwrite-existing
+                      kubectl apply -n cri-dev -f k8s/
+                      kubectl -n cri-dev rollout status deployment/redis --timeout=180s
+                      kubectl -n cri-dev rollout status deployment/api --timeout=180s
+                      kubectl -n cri-dev rollout status deployment/web --timeout=180s
+
+  - stage: Deploy_prod
+    displayName: Deploy to prod
+    dependsOn: Deploy_dev
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: prod
+        environment: cri-prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: |
+                    SHORT=$(echo "$(Build.SourceVersion)" | cut -c1-7)
+                    sed -i -E "s#(cri-(api|web)):[0-9a-f]{7}#\1:$SHORT#g" k8s/api-deployment.yaml k8s/web.yaml
+                    grep -n "image:" k8s/api-deployment.yaml k8s/web.yaml
+                  displayName: Set image tag for this commit
+                - task: AzureCLI@2
+                  displayName: Apply manifests and wait
+                  inputs:
+                    azureSubscription: sc-cri-azure
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      az aks get-credentials --resource-group rg-cri-app --name aks-cri-dev --overwrite-existing
+                      kubectl apply -n cri -f k8s/
+                      kubectl -n cri rollout status deployment/api --timeout=180s
+                      kubectl -n cri rollout status deployment/web --timeout=180s
