@@ -116,3 +116,4 @@ Covered: vote accepted, duplicate rejected, vote after the deadline rejected, ti
 - [Mock interview 1: questions and answers](docs/interview-1.md)
 - [Mock interview 1: questions and answers](docs/interview-1.md)
 
+CI: Azure Pipelines runs the tests, builds both images tagged with the commit hash, scans them with Trivy and pushes them to ACR from main (see `azure-pipelines.yml`).

@@ -76,3 +76,9 @@
 - Secrets are namespaced: a pod can only use Secrets from its own namespace.
 - Incidents 11 and 12: Secret created in the wrong namespace after a kubeconfig refresh, and a wrong `secretKeyRef` key name. Both show as `CreateContainerConfigError`.
 - Day 8 complete: persistent Redis disk, requests and limits, Redis password from a Secret.
+## Day 9: CI pipeline in Azure DevOps
+- Built a Test then Build pipeline in azure-pipelines.yml: pytest on Python 3.12 (same as the image base), then docker build of the API and web images tagged with the 7-character commit hash.
+- The pipeline logs in to Azure through a service connection using workload identity federation (short-lived tokens, no stored secret). Its identity has only AcrPush on the registry.
+- Trivy scans both images before anything is pushed. The web image on Alpine 3.21 (end of life) had 80 findings. Moving to nginx 1.31.11-alpine (Alpine 3.24.4) cut that to 9 HIGH and 0 CRITICAL.
+- The gate fails the job on CRITICAL findings that have a fix. The push to ACR runs only on main and only if tests, scans and the gate passed.
+- Learned: each job is a fresh VM, so scan and push live in the same job as the build. The docker build context must be the folder the Dockerfile expects (web). A YAML indentation error gives an "informational run" with no jobs.
