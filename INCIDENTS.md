@@ -167,3 +167,23 @@ Set REDIS_HOST back to `redis` in docker-compose.yml, ran `docker compose up -d 
 **Fix:** Changed the trigger to `main`, pushed, and the next run started automatically with the commit as its reason.
 
 **Prevention:** After creating a pipeline, always push a small change and confirm it triggers. When a pipeline "doesn't run", compare the branch names in `trigger:` with the real branch, and check that the run list shows `Individual CI` and not `Manually run`.
+
+## Incident 14: web image build failed in the pipeline (wrong build context)
+
+**Where:** Azure DevOps pipeline, Build stage, step "Build web image".
+
+**Symptom:** Test stage and API image build passed, but the web build failed with
+`failed to calculate checksum ... COPY index.html vote.html style.css common.js`.
+
+**Cause:** The step ran `docker build -f web/Dockerfile .`, so the build context was the
+repo root. The web Dockerfile copies files that live inside `web/`, so Docker could not find
+them. The context must be the `web` folder, as in `docker-compose.yml` (`build: ./web`).
+
+**How found:** Read the failing step's log (the error named the COPY line), then checked
+`grep -A4 "web:" docker-compose.yml` to see which context the working local build uses.
+
+**Fix:** Changed the step to `docker build -t <image> web`.
+
+**Lesson:** The build context is the folder Docker may copy from, and it is separate from
+where the Dockerfile sits. The pipeline must use the same context as the local build.
+Reproduce pipeline commands locally first if unsure.
