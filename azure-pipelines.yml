@@ -39,3 +39,13 @@ stages:
               docker images $(acrServer)/cri-api 
               docker images $(acrServer)/cri-web
             displayName: Show built images
+          - script: |
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed \
+                --exit-code 0 $(acrServer)/cri-api:$(shortSha)
+            displayName: Scan API image
+          - script: |
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed \
+                --exit-code 0 $(acrServer)/cri-web:$(shortSha)
+            displayName: Scan web image
