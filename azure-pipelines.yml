@@ -57,7 +57,7 @@ stages:
                   --exit-code 1 --quiet $(acrServer)/$IMG:$(shortSha)
               done
             displayName: Gate - fail on critical findings
-                    - task: AzureCLI@2
+          - task: AzureCLI@2
             displayName: Push images to ACR (main only)
             condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
             inputs:
