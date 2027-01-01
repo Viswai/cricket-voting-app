@@ -49,3 +49,22 @@ stages:
                 aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed \
                 --exit-code 0 $(acrServer)/cri-web:$(shortSha)
             displayName: Scan web image
+          - script: |
+              set -e
+              for IMG in cri-api cri-web; do
+                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                  aquasec/trivy:latest image --severity CRITICAL --ignore-unfixed \
+                  --exit-code 1 --quiet $(acrServer)/$IMG:$(shortSha)
+              done
+            displayName: Gate - fail on critical findings
+                    - task: AzureCLI@2
+            displayName: Push images to ACR (main only)
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+            inputs:
+              azureSubscription: sc-cri-azure
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr login --name acrcri19420
+                docker push $(acrServer)/cri-api:$(shortSha)
+                docker push $(acrServer)/cri-web:$(shortSha)  
