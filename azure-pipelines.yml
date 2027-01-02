@@ -99,6 +99,12 @@ stages:
                       kubectl -n cri-dev rollout status deployment/redis --timeout=180s
                       kubectl -n cri-dev rollout status deployment/api --timeout=180s
                       kubectl -n cri-dev rollout status deployment/web --timeout=180s
+                      kubectl -n cri-dev port-forward svc/web 8080:80 >/dev/null 2>&1 &
+                      PF=$!
+                      sleep 5
+                      curl -fsS --retry 3 --retry-delay 2 http://localhost:8080/api/categories -o /dev/null
+                      kill $PF
+                      echo "dev smoke test passed"
 
   - stage: Deploy_prod
     displayName: Deploy to prod
@@ -129,3 +135,6 @@ stages:
                       kubectl apply -n cri -f k8s/
                       kubectl -n cri rollout status deployment/api --timeout=180s
                       kubectl -n cri rollout status deployment/web --timeout=180s
+                      IP=$(kubectl -n cri get svc web -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+                      curl -fsS --retry 5 --retry-delay 3 --retry-all-errors http://$IP/api/categories -o /dev/null
+                      echo "prod smoke test passed"
