@@ -82,3 +82,10 @@
 - Trivy scans both images before anything is pushed. The web image on Alpine 3.21 (end of life) had 80 findings. Moving to nginx 1.31.11-alpine (Alpine 3.24.4) cut that to 9 HIGH and 0 CRITICAL.
 - The gate fails the job on CRITICAL findings that have a fix. The push to ACR runs only on main and only if tests, scans and the gate passed.
 - Learned: each job is a fresh VM, so scan and push live in the same job as the build. The docker build context must be the folder the Dockerfile expects (web). A YAML indentation error gives an "informational run" with no jobs.
+
+## Day 10: deploy from the pipeline
+- Added Deploy_dev (automatic, namespace cri-dev) and Deploy_prod (manual approval through an Azure DevOps Environment, namespace cri). Each stage rewrites the image tag to the commit hash on the agent's copy of the manifests, applies them and waits with kubectl rollout status.
+- The pipeline identity got the AKS Cluster User role (it can fetch the kubeconfig). This cluster has no Azure AD integration, so that kubeconfig is effectively cluster-admin. A company setup would scope it to one namespace with Azure RBAC.
+- Incident: kubectl refused to apply because every manifest had namespace: cri written inside it, which clashed with -n cri-dev. Fix: remove namespace from the manifests and choose it with -n per stage.
+- Rolling update with 1 replica: maxSurge rounds up to 1 and maxUnavailable rounds down to 0, so the new pod must be Ready before the old one stops.
+- Smoke tests after each deploy. Limit: without readiness probes, "rolled out" only means the containers started.
